@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /material-interno.html
+Disallow: /style-guide.html
+Disallow: /contact-handler.php
+
+Sitemap: https://www.dusiglo21.com/sitemap.xml

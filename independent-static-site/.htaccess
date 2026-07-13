@@ -1,0 +1,59 @@
+# DUSiglo21 - Apache configuration for the independent static site.
+# Safe to upload as-is into public_html on Hostinger/GoDaddy or any
+# standard Apache host. Every directive is optional/guarded so the site
+# still works if a given Apache module isn't enabled.
+
+# ------------------------------------------------------------------
+# Canonical host + protocol: force https:// and the www subdomain,
+# matching the canonical URLs already set in every page's <link
+# rel="canonical"> and in sitemap.xml.
+# ------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # http -> https
+  RewriteCond %{HTTPS} off
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # non-www -> www (only once already on https, avoids a double redirect)
+  RewriteCond %{HTTP_HOST} !^www\. [NC]
+  RewriteRule ^ https://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# ------------------------------------------------------------------
+# Custom 404 page.
+# ------------------------------------------------------------------
+ErrorDocument 404 /404.html
+
+# ------------------------------------------------------------------
+# Prevent directory listing / directory browsing.
+# ------------------------------------------------------------------
+<IfModule mod_autoindex.c>
+  Options -Indexes
+</IfModule>
+
+# ------------------------------------------------------------------
+# Keep internal project documentation out of the public web root.
+# ------------------------------------------------------------------
+<FilesMatch "\.(md|log)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# ------------------------------------------------------------------
+# Basic static asset caching (safe defaults, not aggressive).
+# ------------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType font/ttf "access plus 1 month"
+  ExpiresByType text/css "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
+</IfModule>

@@ -1,0 +1,55 @@
+/*
+ * Custom additions for the independent static build. Nothing here
+ * overrides the original Webflow-generated visual design in
+ * dusiglo21.webflow.css / webflow.css - these rules only support the
+ * vanilla-JS replacements for Webflow's runtime (js/site.js).
+ */
+
+/* --- Reveal-on-load / reveal-on-scroll (replaces Webflow IX2) --------- */
+/* `is-ix` elements are fully visible by default so content and layout
+   are correct even if JavaScript never runs. js/site.js only ever
+   ADDS a temporary inline opacity/transform to animate them in. */
+.is-ix {
+  transition: opacity .5s ease, transform .5s ease;
+}
+
+/* --- Mobile nav open transition (Webflow drives this via JS timing;
+   the show/hide itself is handled by the original webflow.css rules
+   for [data-nav-menu-open], this just adds a light entrance motion) --- */
+.w-nav-menu[data-nav-menu-open] {
+  animation: dusiglo21NavIn .3s ease both;
+}
+@keyframes dusiglo21NavIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Contact form honeypot (spam trap, not part of the visible form) -- */
+.hp-field {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* --- Lightbox spinner shows/hides via the [hidden] attribute already -- */
+.w-lightbox-spinner[hidden] {
+  display: none;
+}
+
+/* --- Keyboard-focus visibility (additive; does not change default
+   mouse-focus appearance, matches original design at rest) ----------- */
+a:focus-visible,
+button:focus-visible,
+.w-nav-button:focus-visible,
+.w-lightbox-control:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #f60;
+  outline-offset: 2px;
+}
