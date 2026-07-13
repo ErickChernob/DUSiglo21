@@ -280,9 +280,20 @@
     backdrop.style.opacity = '0';
 
     items.forEach(function (item) {
+      // These are `<a href="#">` used to trigger a JS modal, not real
+      // navigation - expose them to assistive tech as buttons and give
+      // them the same Enter/Space activation a real <button> would have.
+      item.trigger.setAttribute('role', 'button');
+      item.trigger.setAttribute('aria-haspopup', 'dialog');
       item.trigger.addEventListener('click', function (e) {
         e.preventDefault();
         open(item);
+      });
+      item.trigger.addEventListener('keydown', function (e) {
+        if (e.key === ' ') {
+          e.preventDefault();
+          open(item);
+        }
       });
     });
 

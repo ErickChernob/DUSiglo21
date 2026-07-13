@@ -1,0 +1,83 @@
+/*
+ * Custom additions for the independent static build. Nothing here
+ * overrides the original Webflow-generated visual design in
+ * dusiglo21.webflow.css / webflow.css - these rules only support the
+ * vanilla-JS replacements for Webflow's runtime (js/site.js).
+ */
+
+/* --- Preserve aspect ratio for the width/height attributes added for
+   CLS prevention. webflow.css's base `img { max-width: 100% }` rule
+   has no matching `height` rule, so without this, a browser resolves
+   an image's height from the raw HTML `height` attribute (the intrinsic
+   pixel height of its largest source) independently of the width it
+   just shrank to - stretching every responsively-sized image to its
+   full unscaled height. `height: auto` restores proportional scaling.
+   Any element that sets its own explicit width+height (e.g. object-fit
+   containers) is unaffected: a class selector already outranks this
+   plain-tag rule regardless of stylesheet order. */
+img {
+  height: auto;
+}
+
+/* --- Reveal-on-load / reveal-on-scroll (replaces Webflow IX2) --------- */
+/* `is-ix` elements are fully visible by default so content and layout
+   are correct even if JavaScript never runs. js/site.js only ever
+   ADDS a temporary inline opacity/transform to animate them in. */
+.is-ix {
+  transition: opacity .5s ease, transform .5s ease;
+}
+
+/* --- Mobile nav open transition (Webflow drives this via JS timing;
+   the show/hide itself is handled by the original webflow.css rules
+   for [data-nav-menu-open], this just adds a light entrance motion) --- */
+.w-nav-menu[data-nav-menu-open] {
+  animation: dusiglo21NavIn .3s ease both;
+}
+@keyframes dusiglo21NavIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Heading-hierarchy accessibility fix ------------------------------
+   `.main` relied on the wrapping <h1> tag's own font-size/margin (it only
+   set color/font-family/font-weight/line-height itself). That coupling
+   meant its size would change if the tag changed. Pinning the values the
+   tag was already supplying decouples the class from the tag, so extra
+   <h1> elements below the true page title can be safely demoted to <h2>
+   with zero visual change (verified: `.main` is only ever used on <h1>
+   elements site-wide, so this pin changes nothing for existing markup). */
+.main {
+  font-size: 55px;
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+/* --- Contact form honeypot (spam trap, not part of the visible form) -- */
+.hp-field {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* --- Lightbox spinner shows/hides via the [hidden] attribute already -- */
+.w-lightbox-spinner[hidden] {
+  display: none;
+}
+
+/* --- Keyboard-focus visibility (additive; does not change default
+   mouse-focus appearance, matches original design at rest) ----------- */
+a:focus-visible,
+button:focus-visible,
+.w-nav-button:focus-visible,
+.w-lightbox-control:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #f60;
+  outline-offset: 2px;
+}

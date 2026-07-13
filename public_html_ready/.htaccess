@@ -1,0 +1,83 @@
+# DUSiglo21 - Apache configuration for the independent static site.
+# Safe to upload as-is into public_html on Hostinger/GoDaddy or any
+# standard Apache host. Every directive is optional/guarded so the site
+# still works if a given Apache module isn't enabled.
+
+# ------------------------------------------------------------------
+# Canonical host + protocol: force https://www.dusiglo21.com in a
+# single redirect (matches the domain already used in every page's
+# <link rel="canonical">, og:*, and sitemap.xml). The target host is
+# a literal, not %{HTTP_HOST}, so a non-www request can never produce
+# "www.www...." - and once a request already matches (https + exact
+# host), neither condition below is true, so this cannot loop.
+# ------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  RewriteCond %{HTTPS} off [OR]
+  RewriteCond %{HTTP_HOST} !^www\.dusiglo21\.com$ [NC]
+  RewriteRule ^ https://www.dusiglo21.com%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# ------------------------------------------------------------------
+# Custom 404 page.
+# ------------------------------------------------------------------
+ErrorDocument 404 /404.html
+
+# ------------------------------------------------------------------
+# Prevent directory listing / directory browsing.
+# ------------------------------------------------------------------
+<IfModule mod_autoindex.c>
+  Options -Indexes
+</IfModule>
+
+# ------------------------------------------------------------------
+# Keep internal project documentation out of the public web root.
+# ------------------------------------------------------------------
+<FilesMatch "\.(md|log)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# ------------------------------------------------------------------
+# Safe security headers for a static site. No CSP is set here on
+# purpose: this site loads Google Fonts, Hotjar (which injects its
+# own further subdomains/scripts at runtime), and Embedly/YouTube
+# iframes, and a strict CSP written without exhaustively enumerating
+# every domain those third parties use internally risks silently
+# breaking them. X-Frame-Options only affects being framed BY other
+# sites, so it does not affect this site's own YouTube embed.
+# ------------------------------------------------------------------
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+# ------------------------------------------------------------------
+# Compression (safe, standard - does not alter content).
+# ------------------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml
+  AddOutputFilterByType DEFLATE application/javascript application/x-javascript
+  AddOutputFilterByType DEFLATE application/xml application/rss+xml
+  AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# ------------------------------------------------------------------
+# Basic static asset caching (safe defaults, not aggressive).
+# ------------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType font/ttf "access plus 1 month"
+  ExpiresByType text/css "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
